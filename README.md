@@ -28,4 +28,4 @@ This game is a thematic adaptation and survival variant inspired by **Dungeon So
 ## Credits & Attribution
 
 - **Original Concept:** [*Dungeon Solitaire, Tomb of Four Kings*](https://matthewlowes.com/wp-content/uploads/2016/01/dungeon-solitaire-tofk.pdf) by Matthew Lowe.
-- **Outbreak Variant & Adaptation:** Seth
+- **Adaptation and Coding:** Seth Tan
