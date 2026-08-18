@@ -243,7 +243,7 @@
 
         <h3>Credits</h3>
         <p><strong>Original Concept:</strong> <a href="https://matthewlowes.com/wp-content/uploads/2016/01/dungeon-solitaire-tofk.pdf" target="_blank">Dungeon Solitaire, Tomb of Four Kings</a> by Matthew Lowe</p>
-        <p><strong>Sprite Sheets:</strong> <a href="https://www.deviantart.com/doubleleggy/art/RE1-Sprites-v1-0-148697818" target="_blank"> RE1 & RE2 Sprites v1.0</a> by Doubleleggy </p>
+        <p><strong>Sprite Sheets:</strong> ShadowLeggy (RE1 & RE2 Sprites v1.0 / v1.1)</p>
         <p><strong>Adaptation and Coding:</strong> Seth Tan</p>
       </div>
       <button onclick="closeManualModal()">Close Manual</button>
@@ -497,12 +497,25 @@
         this.deathCause = 'Survived (Victory)';
 
         this.buildDeck();
+        this.giveStartingSkill();
         this.log(`You step into the infected ruins as <b>${this.hero.name}</b>!`, "log-sys");
         if (this.hero.id !== 'STANDARD') {
           this.log(`Hero Skill Active: ${this.hero.desc}`, "log-good");
         }
         this.updateHighScoresDisplay();
         this.updateUI();
+      }
+
+      giveStartingSkill() {
+        const startingSkillSuit = { CLAIRE: 'C', JILL: 'D' }[this.hero.id];
+        if (!startingSkillSuit) return;
+
+        const idx = this.deck.findIndex(c => c.rank === 'J' && c.suit === startingSkillSuit);
+        if (idx === -1) return;
+
+        const skillCard = this.deck.splice(idx, 1)[0];
+        this.hand.push(skillCard);
+        this.log(`Starting Tactic: ${SKILLS[skillCard.suit]} (already in hand)!`, 'log-good');
       }
 
       buildDeck() {
@@ -784,7 +797,8 @@
           this.currentTurn = [leftBehind];
           this.log(`Only treasure was present. Left ${leftBehind.rank}${SUITS[leftBehind.suit]} behind in the sector.`, 'log-sys');
         } else if (pool.length > 0) {
-          this.currentTurn = [pool[0]]; 
+          const nonTreasureIdx = pool.findIndex(c => !this.isValuableTreasure(c));
+          this.currentTurn = [pool.splice(nonTreasureIdx, 1)[0]];
         }
 
         pool.forEach(c => {
@@ -1104,6 +1118,97 @@
           document.getElementById('btn-action').disabled = (this.state !== 'ENCOUNTER');
           document.getElementById('btn-retreat').disabled = (this.state !== 'EXPLORE' || this.phase === 'RETREAT' || this.completedDelveTurns.length === 0);
         }
+      updateUI() {
+        document.getElementById('hero-val').innerText = this.hero.name;
+        
+        const avatarSlot = document.getElementById('hero-avatar-slot');
+        avatarSlot.innerHTML = '';
+        if (this.hero.id !== 'STANDARD') {
+          const wrapper = document.createElement('span');
+          wrapper.className = 'inline-avatar';
+          const canvas = makeAvatarCanvas(this.hero.id === 'LEON' || this.hero.id === 'CLAIRE' ? re2Img : re1Img, 
+            this.hero.id === 'CLAIRE' ? 194 : (this.hero.id === 'JILL' ? 97 : 0), 0, 32, 32);
+          wrapper.appendChild(canvas);
+          avatarSlot.appendChild(wrapper);
+        }
+
+        document.getElementById('hp-val').innerText = this.hp > 0 ? this.hp : "DEAD";
+        document.getElementById('deck-val').innerText = this.deck.length;
+        document.getElementById('score-val').innerText = this.calcScore();
+        
+        const requiredRetreats = Math.max(1, this.completedDelveTurns.length - 1);
+        const phaseStr = this.phase === 'DELVE' 
+          ? `SCOUTING (Sector ${this.completedDelveTurns.length + 1})` 
+          : `RETREAT (Sector ${this.completedRetreatTurns + 1} / ${requiredRetreats})`;
+        document.getElementById('phase-val').innerText = phaseStr;
+
+        const torchEl = document.getElementById('torches-area');
+        torchEl.innerHTML = '';
+        this.burntTorches.forEach(c => this.renderCard(c, torchEl));
+
+        const delveEl = document.getElementById('delve-row');
+        const retreatEl = document.getElementById('retreat-row');
+        delveEl.innerHTML = '';
+        retreatEl.innerHTML = '';
+
+        this.completedDelveTurns.forEach(card => {
+          this.renderCard(card, delveEl);
+        });
+
+        if (this.currentTurn.length > 0 && this.phase === 'DELVE') {
+          const stackWrapper = document.createElement('div');
+          stackWrapper.className = 'turn-stack';
+          this.currentTurn.forEach((c, i) => this.renderCard(c, stackWrapper, true, i));
+          if (this.lastActionCard) {
+            this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
+          }
+          delveEl.appendChild(stackWrapper);
+        }
+
+        const T = this.completedDelveTurns.length;
+        for (let i = 0; i < this.completedRetreatTurns; i++) {
+          const targetIndex = Math.max(0, T - 2 - i);
+          const leftBehindCard = this.completedRetreatCards[i]; 
+
+          const wrapper = document.createElement('div');
+          wrapper.style.position = 'absolute';
+          wrapper.style.left = `${targetIndex * 68}px`;
+          
+          this.renderCard(leftBehindCard, wrapper);
+          retreatEl.appendChild(wrapper);
+        }
+
+        if (this.currentTurn.length > 0 && this.phase === 'RETREAT') {
+          const targetIndex = Math.max(0, T - 2 - this.completedRetreatTurns);
+          const stackWrapper = document.createElement('div');
+          stackWrapper.className = 'turn-stack';
+          stackWrapper.style.position = 'absolute';
+          stackWrapper.style.left = `${targetIndex * 68}px`;
+          this.currentTurn.forEach((c, idx) => this.renderCard(c, stackWrapper, true, idx));
+          if (this.lastActionCard) {
+            this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
+          }
+          retreatEl.appendChild(stackWrapper);
+        }
+
+        const skillsEl = document.getElementById('skills-cards');
+        const lootEl = document.getElementById('loot-cards');
+        skillsEl.innerHTML = '';
+        lootEl.innerHTML = '';
+
+        this.hand.forEach((c, i) => {
+          const playable = this.isCardPlayable(c);
+          if (c.rank === 'J') {
+            this.renderCard(c, skillsEl, false, i, playable);
+          } else if (this.isValuableTreasure(c)) {
+            this.renderCard(c, lootEl, false, i, playable);
+          }
+        });
+
+        document.getElementById('btn-draw').disabled = (this.state !== 'EXPLORE');
+        document.getElementById('btn-action').disabled = (this.state !== 'ENCOUNTER');
+        document.getElementById('btn-retreat').disabled = (this.state !== 'EXPLORE' || this.phase === 'RETREAT' || this.completedDelveTurns.length === 0);
+      }
     }
 
     document.getElementById('btn-draw').onclick = () => { currentGame.drawCard(); currentGame.updateUI(); };
