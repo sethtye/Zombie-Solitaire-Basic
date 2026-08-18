@@ -13,14 +13,28 @@
     h2 { margin: 0 0 8px 0; font-size: 1.1em; color: #50fa7b; }
     
     /* Screens */
-    #title-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; text-align: center; }
+    #title-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; text-align: center; overflow-y: auto; }
     #title-screen h1 { font-size: 2.5em; margin-bottom: 5px; color: #ff5555; text-shadow: 2px 2px #000; }
     #title-screen p { color: #8b9b8b; margin-bottom: 5px; }
-    .subtitle { color: #8b9b8b; font-size: 0.85em; margin-bottom: 25px; font-style: italic; }
+    .subtitle { color: #8b9b8b; font-size: 0.85em; margin-bottom: 20px; font-style: italic; }
     .subtitle a { color: #8b9b8b; text-decoration: underline; }
     .subtitle a:hover { color: #50fa7b; }
-    .menu-buttons { display: flex; flex-direction: column; gap: 15px; width: 300px; margin-bottom: 20px; }
+    .menu-buttons { display: flex; flex-direction: column; gap: 12px; width: 300px; margin-bottom: 20px; }
     
+    /* Hero Selection Modal */
+    #hero-modal { display: none; background: rgba(0,0,0,0.85); position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; z-index: 250; }
+    .hero-content { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; width: 680px; max-height: 90vh; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; text-align: center; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+    .hero-card { background: #0a0d0a; border: 2px solid var(--border); border-radius: 6px; padding: 12px; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; gap: 12px; align-items: center; }
+    .hero-card:hover { border-color: #50fa7b; transform: translateY(-2px); background: #141c14; }
+    .hero-card h3 { margin: 0 0 4px 0; color: #50fa7b; font-size: 1.05em; display: flex; justify-content: space-between; align-items: center; gap: 8px;}
+    .hero-card .hero-hp { color: #ff5555; font-weight: bold; font-size: 0.85em; }
+    .hero-card .hero-skill { color: var(--diamond); font-size: 0.8em; margin-top: 4px; line-height: 1.3; }
+    
+    /* Avatar Container */
+    .hero-avatar { width: 36px; height: 36px; flex-shrink: 0; background: #121512; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .hero-avatar canvas { image-rendering: pixelated; width: 36px; height: 36px; }
+
     /* Manual Modal */
     #manual-modal { display: none; background: rgba(0,0,0,0.85); position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; z-index: 300; }
     .manual-content { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; width: 600px; max-height: 85vh; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; text-align: left; }
@@ -63,9 +77,13 @@
     }
 
     /* Stats & Controls */
-    #stats { display: flex; gap: 10px; background: var(--panel); padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; font-size: 0.85em; justify-content: space-between; flex-wrap: wrap; }
+    #stats { display: flex; gap: 10px; background: var(--panel); padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; font-size: 0.85em; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .stat-hero-area { display: flex; align-items: center; gap: 6px; }
+    .stat-hero { color: #50fa7b; font-weight: bold; }
     .stat-hp { color: #ff5555; font-weight: bold; }
     .stat-gold { color: var(--diamond); font-weight: bold; }
+    .inline-avatar { width: 20px; height: 20px; display: inline-flex; vertical-align: middle; overflow: hidden; border-radius: 3px; background: #121512; border: 1px solid var(--border); }
+    .inline-avatar canvas { image-rendering: pixelated; width: 20px; height: 20px; }
     
     #controls { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     button { background: #2a352a; color: #d8ebd8; border: 1px solid var(--border); padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: 0.9em; border-radius: 4px; }
@@ -78,16 +96,13 @@
     
     .card-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 85px; align-items: center; }
     
-    /* The Spread (Scout & Retreat) */
     #dungeon-spread { display: flex; flex-direction: column; gap: 10px; position: relative; }
     #delve-row { display: flex; gap: 8px; min-height: 85px; }
     #retreat-row { position: relative; min-height: 85px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     
-    /* Turn Stack for active/completed turns */
     .turn-stack { display: flex; flex-direction: column; position: relative; width: 60px; height: 85px; flex-shrink: 0; }
     .turn-stack .card { position: absolute; box-shadow: -2px 2px 5px rgba(0,0,0,0.5); }
     
-    /* Wireframe Card */
     .card {
       width: 60px; height: 85px; background: #0f120f; border: 2px solid #4a5d4a; border-radius: 4px;
       display: flex; flex-direction: column; justify-content: space-between; padding: 4px;
@@ -107,11 +122,9 @@
     .card-center svg { width: 22px; height: 22px; fill: currentColor; }
     .card-bottom { font-size: 0.75em; font-weight: bold; text-align: right; transform: rotate(180deg); }
 
-    /* Separated Hand Zones */
     #separated-hand-container { display: flex; gap: 10px; }
     #separated-hand-container .board-section { flex: 1; margin-bottom: 0; }
     
-    /* Sidebar Components */
     #log-container { background: #0a0d0a; border: 1px solid var(--border); border-radius: 8px; flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 120px; }
     .log-header { background: #182018; padding: 8px 10px; font-weight: bold; border-bottom: 1px solid var(--border); font-size: 0.85em; color: #50fa7b; }
     #log { padding: 8px 10px; overflow-y: auto; font-size: 0.8em; line-height: 1.4; flex: 1; }
@@ -124,13 +137,11 @@
     .hs-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dotted var(--border); gap: 10px; }
     .hs-list li div:last-child { display: flex; align-items: center; gap: 8px; }
 
-    /* Log Viewer Modal */
     #log-modal { display: none; background: rgba(0,0,0,0.85); position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; z-index: 200; }
     .modal-content { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; width: 500px; max-height: 80vh; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; font-weight: bold; color: #50fa7b; }
     .modal-body { overflow-y: auto; flex: 1; font-size: 0.85em; line-height: 1.4; background: #0a0d0a; padding: 10px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 15px; }
 
-    /* End Screen */
     #end-screen { display: none; background: rgba(0,0,0,0.92); position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; z-index: 100; flex-direction: column; text-align: center; }
     #end-screen h1 { margin-bottom: 10px; }
     #end-screen p { font-size: 1.1em; margin: 5px 0; }
@@ -144,7 +155,8 @@
     <p>Outbreak</p>
     <div class="subtitle"><a href="https://matthewlowes.com/wp-content/uploads/2016/01/dungeon-solitaire-tofk.pdf" target="_blank">Credit to Dungeon Solitaire, Tomb of Four Kings</a></div>
     <div class="menu-buttons">
-      <button onclick="startMenuGame()">Play Basic Mode</button>
+      <button onclick="startMenuGame(HEROES.STANDARD)">Play Basic Mode</button>
+      <button onclick="openHeroModal()">Play Hero Mode</button>
       <button onclick="openManualModal()">Game Manual & Credits</button>
     </div>
     
@@ -153,6 +165,46 @@
         <h3>Past Run Records</h3>
         <ul id="title-basic-hs" class="hs-list"></ul>
       </div>
+    </div>
+  </div>
+
+  <div id="hero-modal">
+    <div class="hero-content">
+      <div class="modal-header">
+        <span>Select Your Hero</span>
+        <button onclick="closeHeroModal()" style="padding: 2px 8px; font-size: 0.8em;">X</button>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-card" onclick="selectHero('LEON')">
+          <div class="hero-avatar" id="avatar-preview-LEON"></div>
+          <div>
+            <h3><span>Leon</span> <span class="hero-hp">10 HP</span></h3>
+            <div class="hero-skill">♠ +1 vs Zombies</div>
+          </div>
+        </div>
+        <div class="hero-card" onclick="selectHero('CLAIRE')">
+          <div class="hero-avatar" id="avatar-preview-CLAIRE"></div>
+          <div>
+            <h3><span>Claire</span> <span class="hero-hp">9 HP</span></h3>
+            <div class="hero-skill">♣ +1 vs Doors</div>
+          </div>
+        </div>
+        <div class="hero-card" onclick="selectHero('CHRIS')">
+          <div class="hero-avatar" id="avatar-preview-CHRIS"></div>
+          <div>
+            <h3><span>Chris</span> <span class="hero-hp">10 HP</span></h3>
+            <div class="hero-skill">🛡️ -1 Damage Taken</div>
+          </div>
+        </div>
+        <div class="hero-card" onclick="selectHero('JILL')">
+          <div class="hero-avatar" id="avatar-preview-JILL"></div>
+          <div>
+            <h3><span>Jill</span> <span class="hero-hp">9 HP</span></h3>
+            <div class="hero-skill">♦ +1 vs Traps/Hazards</div>
+          </div>
+        </div>
+      </div>
+      <button onclick="closeHeroModal()">Cancel</button>
     </div>
   </div>
 
@@ -166,6 +218,14 @@
         <h3>Overview</h3>
         <p>Zombie Solitaire: Outbreak is a survival card game inspired by <a href="https://matthewlowes.com/wp-content/uploads/2016/01/dungeon-solitaire-tofk.pdf" target="_blank">Dungeon Solitaire, Tomb of Four Kings</a>. Scavenge through infected sectors, fight or bypass hazards, manage your flashlight batteries, and escape alive!</p>
         
+        <h3>Hero Mode Roster</h3>
+        <ul>
+          <li><strong>Leon (10 HP):</strong> Tactical Specialist (+1 Action value vs Zombies).</li>
+          <li><strong>Claire (9 HP):</strong> Locksmith Expert (+1 Action value vs Doors/Gates).</li>
+          <li><strong>Chris (10 HP):</strong> Brawler (-1 Damage taken from all damage/hazard sources).</li>
+          <li><strong>Jill (9 HP):</strong> Operative (+1 Action value vs Hazard Barriers/Traps).</li>
+        </ul>
+
         <h3>Controls & Phases</h3>
         <ul>
           <li><strong>Scout Ahead (Draw):</strong> Pulls a card into the current sector zone. Face challenges like Zombie Hordes (Spades), Hazard Barriers (Diamonds), and Locked Gates (Clubs).</li>
@@ -183,6 +243,7 @@
 
         <h3>Credits</h3>
         <p><strong>Original Concept:</strong> <a href="https://matthewlowes.com/wp-content/uploads/2016/01/dungeon-solitaire-tofk.pdf" target="_blank">Dungeon Solitaire, Tomb of Four Kings</a> by Matthew Lowe</p>
+        <p><strong>Sprite Sheets:</strong> <a href="https://www.deviantart.com/doubleleggy/art/RE1-Sprites-v1-0-148697818" target="_blank"> RE1 & RE2 Sprites v1.0</a> by Doubleleggy </p>
         <p><strong>Adaptation and Coding:</strong> Seth Tan</p>
       </div>
       <button onclick="closeManualModal()">Close Manual</button>
@@ -194,6 +255,7 @@
       <h2 id="mode-header">Zombie Solitaire</h2>
       
       <div id="stats">
+        <div class="stat-hero-area">Hero: <span id="hero-val" class="stat-hero">Standard</span> <span id="hero-avatar-slot"></span></div>
         <div>Zone Deck: <span id="deck-val">53</span></div>
         <div>HP: <span id="hp-val" class="stat-hp">9</span></div>
         <div>Phase: <span id="phase-val">SCOUTING</span></div>
@@ -271,10 +333,78 @@
   <script>
     const SUITS = { S: '♠', C: '♣', D: '♦', H: '♥', JKR: '☼' };
     const SKILLS = { 'S': 'Slay Zombie', 'H': 'Evasive Roll', 'D': 'Bypass Hazard', 'C': 'Pick Lock' };
-
     const BATTERY_SVG = `<svg viewBox="0 0 24 24"><path d="M15 4v1h-6V4H5v16h14V4h-4m2 15H7V7h10v12m-6-9h2v6h-2v-6z"/></svg>`;
 
+    // Load Sprite Sheets (Corrected filenames: re1_sheet.png and re2_sheet.png)
+    const re1Img = new Image();
+    re1Img.src = 're1_sheet.png';
+
+    const re2Img = new Image();
+    re2Img.src = 're2_sheet.png';
+
+    // Rerender/refresh previews once sheets are loaded fully by browser
+    re1Img.onload = () => initAvatarPreviews();
+    re2Img.onload = () => initAvatarPreviews();
+    
+    function makeAvatarCanvas(img, sx, sy, sw, sh) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 36;
+      canvas.height = 36;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      
+      if (img.complete && img.naturalWidth > 0) {
+        // Expanded source box (e.g., 32x32) to capture the whole head/bust instead of a 16x16 corner
+        ctx.drawImage(img, sx, sy, 32, 32, 0, 0, 36, 36);
+      }
+      return canvas;
+    }
+
+    function initAvatarPreviews() {
+      const avatars = {
+        // Adjusted source coordinates (sx, sy) if needed, using a wider sample box
+        LEON: makeAvatarCanvas(re2Img, 0, 0, 32, 32),
+        CLAIRE: makeAvatarCanvas(re2Img, 194, 0, 32, 32),
+        CHRIS: makeAvatarCanvas(re1Img, 0, 0, 32, 32),
+        JILL: makeAvatarCanvas(re1Img, 97, 0, 32, 32)
+      };
+
+      ['LEON', 'CLAIRE', 'CHRIS', 'JILL'].forEach(key => {
+        const container = document.getElementById(`avatar-preview-${key}`);
+        if (container) {
+          container.innerHTML = '';
+          container.appendChild(avatars[key]);
+        }
+      });
+
+      if (currentGame) {
+        currentGame.updateUI();
+      }
+    }
+ 
+    const HEROES = {
+      STANDARD: { name: 'Standard Survivor', hp: 9, id: 'STANDARD', desc: 'Basic mode survivor' },
+      LEON: { name: 'Leon S. Kennedy', hp: 10, id: 'LEON', desc: '+1 Action vs Zombies (Spades)' },
+      CLAIRE: { name: 'Claire Redfield', hp: 9, id: 'CLAIRE', desc: '+1 Action vs Doors (Clubs)' },
+      CHRIS: { name: 'Chris Redfield', hp: 10, id: 'CHRIS', desc: '-1 Damage from all sources' },
+      JILL: { name: 'Jill Valentine', hp: 9, id: 'JILL', desc: '+1 Action vs Traps/Hazards (Diamonds)' }
+    };
+
     let currentGame = null;
+
+    function openHeroModal() {
+      document.getElementById('hero-modal').style.display = 'flex';
+      initAvatarPreviews();
+    }
+
+    function closeHeroModal() {
+      document.getElementById('hero-modal').style.display = 'none';
+    }
+
+    function selectHero(heroKey) {
+      closeHeroModal();
+      startMenuGame(HEROES[heroKey]);
+    }
 
     function openManualModal() {
       document.getElementById('manual-modal').style.display = 'flex';
@@ -294,7 +424,8 @@
       if (!run) return;
 
       const modalBody = document.getElementById('modal-log-body');
-      document.getElementById('modal-title').innerText = `Run Log (${run.date} - Score: ${run.score})`;
+      const heroStr = run.hero ? ` (${run.hero})` : '';
+      document.getElementById('modal-title').innerText = `Run Log${heroStr} - ${run.date} - Score: ${run.score}`;
       
       modalBody.innerHTML = '';
       if (!run.logHistory || run.logHistory.length === 0) {
@@ -314,7 +445,6 @@
     function loadTitleScreenHighScores() {
       const runs = getAllRuns();
       const basicList = document.getElementById('title-basic-hs');
-      
       basicList.innerHTML = '';
       
       if (runs.length === 0) {
@@ -325,8 +455,9 @@
       runs.forEach((s, idx) => {
         const li = document.createElement('li');
         const statusText = s.won ? 'Victory' : (s.cause || 'Unknown');
+        const heroTag = s.hero ? `<strong>[${s.hero}]</strong> ` : '';
         li.innerHTML = `
-          <div><strong>#${runs.length - idx}</strong> (${s.date})<br>Score: ${s.score} | ${statusText} (${s.kings} Maps, ${s.turns}t)</div>
+          <div><strong>#${runs.length - idx}</strong> ${heroTag}(${s.date})<br>Score: ${s.score} | ${statusText} (${s.kings} Maps, ${s.turns}t)</div>
           <div><button onclick="viewRunLog(${idx})" style="padding: 4px 8px; font-size: 0.75em;">View Log</button></div>
         `;
         basicList.appendChild(li);
@@ -335,21 +466,22 @@
 
     loadTitleScreenHighScores();
 
-    function startMenuGame() {
+    function startMenuGame(heroConfig = HEROES.STANDARD) {
       document.getElementById('title-screen').style.display = 'none';
       document.getElementById('game-container').style.display = 'flex';
-      currentGame = new Game();
+      currentGame = new Game(heroConfig);
     }
 
     class Game {
-      constructor() {
+      constructor(heroConfig = HEROES.STANDARD) {
+        this.hero = heroConfig;
         this.deck = [];
-        this.hp = 9;
+        this.hp = heroConfig.hp;
         this.hand = [];
         
         this.burntTorches = [];
         this.completedDelveTurns = []; 
-        this.completedRetreatCards = []; // Tracks cards actually left behind during retreat turns
+        this.completedRetreatCards = []; 
         this.completedRetreatTurns = 0;
         this.currentTurn = []; 
         this.lastActionCard = null; 
@@ -365,7 +497,10 @@
         this.deathCause = 'Survived (Victory)';
 
         this.buildDeck();
-        this.log("You step into the infected ruins...", "log-sys");
+        this.log(`You step into the infected ruins as <b>${this.hero.name}</b>!`, "log-sys");
+        if (this.hero.id !== 'STANDARD') {
+          this.log(`Hero Skill Active: ${this.hero.desc}`, "log-good");
+        }
         this.updateHighScoresDisplay();
         this.updateUI();
       }
@@ -391,7 +526,7 @@
         }
       }
 
-      getVal(rank, suit = '') {
+      getVal(rank) {
         if (rank === 'K') return 10;
         if (rank === 'Q') return 0; 
         if (['J','A','Joker'].includes(rank)) return 0;
@@ -448,6 +583,11 @@
           this.log(`Executed Evasive Roll! Ignored ${amount} damage.`, 'log-good');
           this.dodgeActive = false;
           return;
+        }
+
+        if (this.hero.id === 'CHRIS' && amount > 0) {
+          amount = Math.max(0, amount - 1);
+          this.log(`<b>[CHRIS SKILL]</b> Toughness reduced damage by 1!`, 'log-good');
         }
 
         if (amount > 0) {
@@ -559,7 +699,19 @@
 
       resolveAction(actionCard) {
         const enc = this.activeEncounter;
-        const actionVal = actionCard.val;
+        let actionVal = actionCard.val;
+
+        if (this.hero.id === 'LEON' && enc.suit === 'S') {
+          actionVal += 1;
+          this.log(`<b>[LEON SKILL]</b> +1 Combat action vs Zombies! (Effective Value: ${actionVal})`, 'log-good');
+        } else if (this.hero.id === 'CLAIRE' && enc.suit === 'C') {
+          actionVal += 1;
+          this.log(`<b>[CLAIRE SKILL]</b> +1 Action value vs Doors! (Effective Value: ${actionVal})`, 'log-good');
+        } else if (this.hero.id === 'JILL' && enc.suit === 'D') {
+          actionVal += 1;
+          this.log(`<strong>[JILL SKILL]</strong> +1 Action value vs Hazards/Traps! (Effective Value: ${actionVal})`, 'log-good');
+        }
+
         const diff = enc.val - actionVal;
 
         let specificCause = 'Overrun by Zombies';
@@ -618,13 +770,9 @@
           pool.push(this.lastActionCard);
         }
 
-        // Discard Queens & Jacks from scored inventory
         pool = pool.filter(c => c.rank !== 'Q' && c.rank !== 'J');
-
-        // Extract true scored treasures (Diamonds, Kings, Jokers)
         let treasures = pool.filter(c => this.isValuableTreasure(c));
 
-        // If turn consists ONLY of treasure, leave one card behind in sector
         if (treasures.length === pool.length && pool.length > 0) {
           pool.sort((a, b) => {
             let valA = a.rank === 'K' ? 10 : a.val;
@@ -639,7 +787,6 @@
           this.currentTurn = [pool[0]]; 
         }
 
-        // Collect all remaining eligible treasures to inventory
         pool.forEach(c => {
           if (this.isValuableTreasure(c) && !this.hand.includes(c)) {
             this.hand.push(c);
@@ -747,6 +894,7 @@
           kings, 
           won, 
           cause, 
+          hero: this.hero.name,
           date: new Date().toLocaleDateString(), 
           logHistory: [...this.logHistory] 
         });
@@ -766,8 +914,9 @@
         runs.forEach((s, idx) => {
           const li = document.createElement('li');
           const statusText = s.won ? 'Victory' : (s.cause || 'Unknown');
+          const heroTag = s.hero ? `<strong>[${s.hero}]</strong> ` : '';
           li.innerHTML = `
-            <div><strong>#${runs.length - idx}</strong> (${s.date})<br>Score: ${s.score} | ${statusText}</div>
+            <div><strong>#${runs.length - idx}</strong> ${heroTag}(${s.date})<br>Score: ${s.score} | ${statusText}</div>
             <div><button onclick="viewRunLog(${idx})" style="padding: 2px 6px; font-size: 0.7em;">Log</button></div>
           `;
           listEl.appendChild(li);
@@ -789,7 +938,7 @@
         const screen = document.getElementById('end-screen');
         document.getElementById('end-title').innerText = won ? (kingsFound === 4 ? "ALL SAFEHOUSES FOUND!" : "SURVIVED OUTBREAK!") : "DEAD RUN OVER";
         document.getElementById('end-title').style.color = won ? 'var(--diamond)' : '#ff5555';
-        document.getElementById('end-reason').innerText = reason;
+        document.getElementById('end-reason').innerText = `${this.hero.name}: ${reason}`;
         document.getElementById('end-turns').innerText = totalTurns;
         document.getElementById('end-kings').innerText = `${kingsFound} / 4`;
         document.getElementById('end-score').innerText = totalScore;
@@ -846,85 +995,115 @@
         if (idx !== -1 && !isStack) div.onclick = () => this.useCard(idx);
         container.appendChild(div);
       }
-
       updateUI() {
-        document.getElementById('hp-val').innerText = this.hp > 0 ? this.hp : "DEAD";
-        document.getElementById('deck-val').innerText = this.deck.length;
-        document.getElementById('score-val').innerText = this.calcScore();
-        
-        const requiredRetreats = Math.max(1, this.completedDelveTurns.length - 1);
-        const phaseStr = this.phase === 'DELVE' 
-          ? `SCOUTING (Sector ${this.completedDelveTurns.length + 1})` 
-          : `RETREAT (Sector ${this.completedRetreatTurns + 1} / ${requiredRetreats})`;
-        document.getElementById('phase-val').innerText = phaseStr;
-
-        const torchEl = document.getElementById('torches-area');
-        torchEl.innerHTML = '';
-        this.burntTorches.forEach(c => this.renderCard(c, torchEl));
-
-        const delveEl = document.getElementById('delve-row');
-        const retreatEl = document.getElementById('retreat-row');
-        delveEl.innerHTML = '';
-        retreatEl.innerHTML = '';
-
-        this.completedDelveTurns.forEach(card => {
-          this.renderCard(card, delveEl);
-        });
-
-        if (this.currentTurn.length > 0 && this.phase === 'DELVE') {
-          const stackWrapper = document.createElement('div');
-          stackWrapper.className = 'turn-stack';
-          this.currentTurn.forEach((c, i) => this.renderCard(c, stackWrapper, true, i));
-          if (this.lastActionCard) {
-            this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
-          }
-          delveEl.appendChild(stackWrapper);
-        }
-
-        const T = this.completedDelveTurns.length;
-        for (let i = 0; i < this.completedRetreatTurns; i++) {
-          const targetIndex = Math.max(0, T - 2 - i);
-          const leftBehindCard = this.completedRetreatCards[i]; 
-
-          const wrapper = document.createElement('div');
-          wrapper.style.position = 'absolute';
-          wrapper.style.left = `${targetIndex * 68}px`;
+          document.getElementById('hero-val').innerText = this.hero.name;
           
-          this.renderCard(leftBehindCard, wrapper);
-          retreatEl.appendChild(wrapper);
-        }
+          const avatarSlot = document.getElementById('hero-avatar-slot');
+          avatarSlot.innerHTML = '';
+          if (this.hero.id !== 'STANDARD') {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'inline-avatar';
+            
+            // Map character IDs to their correct image sheet and sx coordinates
+            let imgSource = re1Img;
+            let sxCoord = 0;
+            
+            if (this.hero.id === 'LEON') {
+              imgSource = re2Img;
+              sxCoord = 0;
+            } else if (this.hero.id === 'CLAIRE') {
+              imgSource = re2Img;
+              sxCoord = 194;
+            } else if (this.hero.id === 'CHRIS') {
+              imgSource = re1Img;
+              sxCoord = 0;
+            } else if (this.hero.id === 'JILL') {
+              imgSource = re1Img;
+              sxCoord = 97;
+            }
 
-        if (this.currentTurn.length > 0 && this.phase === 'RETREAT') {
-          const targetIndex = Math.max(0, T - 2 - this.completedRetreatTurns);
-          const stackWrapper = document.createElement('div');
-          stackWrapper.className = 'turn-stack';
-          stackWrapper.style.position = 'absolute';
-          stackWrapper.style.left = `${targetIndex * 68}px`;
-          this.currentTurn.forEach((c, idx) => this.renderCard(c, stackWrapper, true, idx));
-          if (this.lastActionCard) {
-            this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
+            const canvas = makeAvatarCanvas(imgSource, sxCoord, 0, 32, 32);
+            wrapper.appendChild(canvas);
+            avatarSlot.appendChild(wrapper);
           }
-          retreatEl.appendChild(stackWrapper);
-        }
 
-        const skillsEl = document.getElementById('skills-cards');
-        const lootEl = document.getElementById('loot-cards');
-        skillsEl.innerHTML = '';
-        lootEl.innerHTML = '';
+          document.getElementById('hp-val').innerText = this.hp > 0 ? this.hp : "DEAD";
+          document.getElementById('deck-val').innerText = this.deck.length;
+          document.getElementById('score-val').innerText = this.calcScore();
+          
+          const requiredRetreats = Math.max(1, this.completedDelveTurns.length - 1);
+          const phaseStr = this.phase === 'DELVE' 
+            ? `SCOUTING (Sector ${this.completedDelveTurns.length + 1})` 
+            : `RETREAT (Sector ${this.completedRetreatTurns + 1} / ${requiredRetreats})`;
+          document.getElementById('phase-val').innerText = phaseStr;
 
-        this.hand.forEach((c, i) => {
-          const playable = this.isCardPlayable(c);
-          if (c.rank === 'J') {
-            this.renderCard(c, skillsEl, false, i, playable);
-          } else if (this.isValuableTreasure(c)) {
-            this.renderCard(c, lootEl, false, i, playable);
+          const torchEl = document.getElementById('torches-area');
+          torchEl.innerHTML = '';
+          this.burntTorches.forEach(c => this.renderCard(c, torchEl));
+
+          const delveEl = document.getElementById('delve-row');
+          const retreatEl = document.getElementById('retreat-row');
+          delveEl.innerHTML = '';
+          retreatEl.innerHTML = '';
+
+          this.completedDelveTurns.forEach(card => {
+            this.renderCard(card, delveEl);
+          });
+
+          if (this.currentTurn.length > 0 && this.phase === 'DELVE') {
+            const stackWrapper = document.createElement('div');
+            stackWrapper.className = 'turn-stack';
+            this.currentTurn.forEach((c, i) => this.renderCard(c, stackWrapper, true, i));
+            if (this.lastActionCard) {
+              this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
+            }
+            delveEl.appendChild(stackWrapper);
           }
-        });
 
-        document.getElementById('btn-draw').disabled = (this.state !== 'EXPLORE');
-        document.getElementById('btn-action').disabled = (this.state !== 'ENCOUNTER');
-        document.getElementById('btn-retreat').disabled = (this.state !== 'EXPLORE' || this.phase === 'RETREAT' || this.completedDelveTurns.length === 0);
-      }
+          const T = this.completedDelveTurns.length;
+          for (let i = 0; i < this.completedRetreatTurns; i++) {
+            const targetIndex = Math.max(0, T - 2 - i);
+            const leftBehindCard = this.completedRetreatCards[i]; 
+
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'absolute';
+            wrapper.style.left = `${targetIndex * 68}px`;
+            
+            this.renderCard(leftBehindCard, wrapper);
+            retreatEl.appendChild(wrapper);
+          }
+
+          if (this.currentTurn.length > 0 && this.phase === 'RETREAT') {
+            const targetIndex = Math.max(0, T - 2 - this.completedRetreatTurns);
+            const stackWrapper = document.createElement('div');
+            stackWrapper.className = 'turn-stack';
+            stackWrapper.style.position = 'absolute';
+            stackWrapper.style.left = `${targetIndex * 68}px`;
+            this.currentTurn.forEach((c, idx) => this.renderCard(c, stackWrapper, true, idx));
+            if (this.lastActionCard) {
+              this.renderCard(this.lastActionCard, stackWrapper, true, this.currentTurn.length);
+            }
+            retreatEl.appendChild(stackWrapper);
+          }
+
+          const skillsEl = document.getElementById('skills-cards');
+          const lootEl = document.getElementById('loot-cards');
+          skillsEl.innerHTML = '';
+          lootEl.innerHTML = '';
+
+          this.hand.forEach((c, i) => {
+            const playable = this.isCardPlayable(c);
+            if (c.rank === 'J') {
+              this.renderCard(c, skillsEl, false, i, playable);
+            } else if (this.isValuableTreasure(c)) {
+              this.renderCard(c, lootEl, false, i, playable);
+            }
+          });
+
+          document.getElementById('btn-draw').disabled = (this.state !== 'EXPLORE');
+          document.getElementById('btn-action').disabled = (this.state !== 'ENCOUNTER');
+          document.getElementById('btn-retreat').disabled = (this.state !== 'EXPLORE' || this.phase === 'RETREAT' || this.completedDelveTurns.length === 0);
+        }
     }
 
     document.getElementById('btn-draw').onclick = () => { currentGame.drawCard(); currentGame.updateUI(); };
