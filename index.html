@@ -40,9 +40,27 @@
     #main-board { flex: 1; display: flex; flex-direction: column; overflow: hidden; transition: background-color 0.2s; padding: 10px; border-radius: 8px; box-sizing: border-box; }
     #sidebar { width: 340px; display: flex; flex-direction: column; flex-shrink: 0; gap: 10px; height: 100%; box-sizing: border-box; }
     
-    /* Damage Effect */
+    /* Visual Effects */
     @keyframes flashHurt { 0% { background-color: #5a1010; } 100% { background-color: transparent; } }
     .hurt-flash { animation: flashHurt 0.4s ease-out; }
+
+    @keyframes flashSkill { 0% { background-color: #1a4a1a; box-shadow: inset 0 0 50px #50fa7b; } 100% { background-color: transparent; box-shadow: none; } }
+    .skill-flash { animation: flashSkill 0.5s ease-out; }
+
+    @keyframes flashFlee { 0% { background-color: #4a4a1a; box-shadow: inset 0 0 50px #f1fa8c; } 100% { background-color: transparent; box-shadow: none; } }
+    .flee-flash { animation: flashFlee 0.5s ease-out; }
+
+    /* Playable Card Indicator */
+    @keyframes pulsePlayable {
+      0% { box-shadow: 0 0 5px #50fa7b; border-color: #50fa7b; transform: translateY(0); }
+      50% { box-shadow: 0 0 15px #50fa7b; border-color: #fff; transform: translateY(-4px); }
+      100% { box-shadow: 0 0 5px #50fa7b; border-color: #50fa7b; transform: translateY(0); }
+    }
+    .playable-card {
+      animation: pulsePlayable 1.5s infinite;
+      cursor: pointer;
+      z-index: 10;
+    }
 
     /* Stats & Controls */
     #stats { display: flex; gap: 10px; background: var(--panel); padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; font-size: 0.85em; justify-content: space-between; flex-wrap: wrap; }
@@ -121,7 +139,6 @@
 </head>
 <body>
 
-  <!-- Title Screen -->
   <div id="title-screen">
     <h1>ZOMBIE SOLITAIRE</h1>
     <p>Outbreak</p>
@@ -139,7 +156,6 @@
     </div>
   </div>
 
-  <!-- Manual Modal -->
   <div id="manual-modal">
     <div class="manual-content">
       <div class="modal-header">
@@ -160,8 +176,8 @@
         <h3>Special Cards</h3>
         <ul>
           <li><strong>Aces & Joker (Batteries/Flares):</strong> Displayed as glowing green battery symbols. Aces act as flashlight batteries (draining over time—losing 4 batteries results in a dark game over). Jokers act as Emergency Flares that reset your battery burnout.</li>
-          <li><strong>Jacks (Tactics):</strong> Learn combat skills (Slay Zombie, Evasive Roll, Bypass Hazard, Pick Lock).</li>
-          <li><strong>Queens (Distractions):</strong> Act as instant safety flares or zero-value favors.</li>
+          <li><strong>Jacks (Tactics):</strong> Learn combat skills (Slay Zombie, Evasive Roll, Bypass Hazard, Pick Lock). Click them when highlighted during an encounter to use them!</li>
+          <li><strong>Queens (Distractions):</strong> Act as instant safety flares or zero-value favors. Queens and Jacks cannot be kept as scored treasure.</li>
           <li><strong>Kings (Safehouse Maps):</strong> Secure these high-value strategic leads to win the run.</li>
         </ul>
 
@@ -173,14 +189,13 @@
     </div>
   </div>
 
-  <!-- Game Container -->
   <div id="game-container">
     <div id="main-board">
       <h2 id="mode-header">Zombie Solitaire</h2>
       
       <div id="stats">
         <div>Zone Deck: <span id="deck-val">53</span></div>
-        <div>HP: <span id="hp-val" class="stat-hp">10</span></div>
+        <div>HP: <span id="hp-val" class="stat-hp">9</span></div>
         <div>Phase: <span id="phase-val">SCOUTING</span></div>
         <div>Score: <span id="score-val" class="stat-gold">0</span></div>
       </div>
@@ -228,7 +243,6 @@
     </div>
   </div>
 
-  <!-- Log Viewer Modal -->
   <div id="log-modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -240,7 +254,6 @@
     </div>
   </div>
 
-  <!-- End Screen -->
   <div id="end-screen">
     <div class="end-panel">
       <h1 id="end-title">Game Over</h1>
@@ -259,7 +272,6 @@
     const SUITS = { S: '♠', C: '♣', D: '♦', H: '♥', JKR: '☼' };
     const SKILLS = { 'S': 'Slay Zombie', 'H': 'Evasive Roll', 'D': 'Bypass Hazard', 'C': 'Pick Lock' };
 
-    // Battery SVG Markup definition used strictly for Aces and Jokers
     const BATTERY_SVG = `<svg viewBox="0 0 24 24"><path d="M15 4v1h-6V4H5v16h14V4h-4m2 15H7V7h10v12m-6-9h2v6h-2v-6z"/></svg>`;
 
     let currentGame = null;
@@ -332,14 +344,15 @@
     class Game {
       constructor() {
         this.deck = [];
-        this.hp = 10;
+        this.hp = 9;
         this.hand = [];
         
         this.burntTorches = [];
         this.completedDelveTurns = []; 
+        this.completedRetreatCards = []; // Tracks cards actually left behind during retreat turns
         this.completedRetreatTurns = 0;
         this.currentTurn = []; 
-        this.lastActionCard = null; // Tracks the action card drawn during an encounter
+        this.lastActionCard = null; 
         
         this.state = 'EXPLORE'; 
         this.phase = 'DELVE'; 
@@ -369,7 +382,7 @@
         this.deck.push({ suit: 'H', rank: 'J', val: 0 });
         this.deck.push({ suit: 'H', rank: 'Q', val: 0 });
         this.deck.push({ suit: 'H', rank: 'K', val: 10 });
-        this.deck.push({ suit: 'H', rank: 'A', val: 0 }); // Scroll of light / battery
+        this.deck.push({ suit: 'H', rank: 'A', val: 0 });
         this.deck.push({ suit: 'JKR', rank: 'Joker', val: 6 }); 
         
         for (let i = this.deck.length - 1; i > 0; i--) {
@@ -380,7 +393,7 @@
 
       getVal(rank, suit = '') {
         if (rank === 'K') return 10;
-        if (rank === 'Q') return 0; // Queens are favors, no treasure value
+        if (rank === 'Q') return 0; 
         if (['J','A','Joker'].includes(rank)) return 0;
         return parseInt(rank);
       }
@@ -409,26 +422,25 @@
         });
       }
 
-      exportLogCSV() {
-        let csvContent = "data:text/csv;charset=utf-8,Turn,Phase,Type,Message\r\n";
-        this.logHistory.forEach(entry => {
-          let escapedMsg = `"${entry.message.replace(/"/g, '""')}"`;
-          csvContent += `${entry.turn},${entry.phase},${entry.type},${escapedMsg}\r\n`;
-        });
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `zombie_solitaire_run_${new Date().toISOString().slice(0,10)}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-
       triggerHurtEffect() {
         const board = document.getElementById('main-board');
         board.classList.remove('hurt-flash');
         void board.offsetWidth; 
         board.classList.add('hurt-flash');
+      }
+
+      triggerSkillEffect() {
+        const board = document.getElementById('main-board');
+        board.classList.remove('skill-flash');
+        void board.offsetWidth; 
+        board.classList.add('skill-flash');
+      }
+
+      triggerFleeEffect() {
+        const board = document.getElementById('main-board');
+        board.classList.remove('flee-flash');
+        void board.offsetWidth; 
+        board.classList.add('flee-flash');
       }
 
       takeDamage(amount, sourceCause = 'Overrun by Zombies') {
@@ -605,32 +617,37 @@
         if (this.lastActionCard) {
           pool.push(this.lastActionCard);
         }
-        
-        pool.sort((a, b) => {
-          let valA = a.rank === 'K' ? 10 : (a.rank === 'Q' ? 0 : a.val);
-          let valB = b.rank === 'K' ? 10 : (b.rank === 'Q' ? 0 : b.val);
-          if (valA !== valB) return valA - valB;
 
-          const rankPriority = { 'Q': 1, 'J': 2, '2': 3, '3': 4, '4': 5, '5': 6, '6': 7, '7': 8, '8': 9, '9': 10, '10': 11, 'A': 12, 'K': 13, 'Joker': 14 };
-          const rA = rankPriority[a.rank] || 5;
-          const rB = rankPriority[b.rank] || 5;
-          if (rA !== rB) return rA - rB;
+        // Discard Queens & Jacks from scored inventory
+        pool = pool.filter(c => c.rank !== 'Q' && c.rank !== 'J');
 
-          const suitPriority = { H: 1, S: 2, C: 3, D: 4, JKR: 5 };
-          return (suitPriority[a.suit] || 5) - (suitPriority[b.suit] || 5);
+        // Extract true scored treasures (Diamonds, Kings, Jokers)
+        let treasures = pool.filter(c => this.isValuableTreasure(c));
+
+        // If turn consists ONLY of treasure, leave one card behind in sector
+        if (treasures.length === pool.length && pool.length > 0) {
+          pool.sort((a, b) => {
+            let valA = a.rank === 'K' ? 10 : a.val;
+            let valB = b.rank === 'K' ? 10 : b.val;
+            return valA - valB; 
+          });
+
+          const leftBehind = pool.shift(); 
+          this.currentTurn = [leftBehind];
+          this.log(`Only treasure was present. Left ${leftBehind.rank}${SUITS[leftBehind.suit]} behind in the sector.`, 'log-sys');
+        } else if (pool.length > 0) {
+          this.currentTurn = [pool[0]]; 
+        }
+
+        // Collect all remaining eligible treasures to inventory
+        pool.forEach(c => {
+          if (this.isValuableTreasure(c) && !this.hand.includes(c)) {
+            this.hand.push(c);
+          }
         });
 
-        const leftBehind = pool[0];
-        const securedCards = pool.filter(c => c !== leftBehind);
-
-        securedCards.forEach(c => {
-          if (!this.hand.includes(c)) this.hand.push(c);
-        });
-
-        this.currentTurn = [leftBehind];
         this.lastActionCard = null;
-
-        this.log("Secured loot and maps from current zone.", 'log-good');
+        this.log("Secured available loot and maps from current zone.", 'log-good');
         this.endTurn(true);
       }
 
@@ -648,6 +665,7 @@
         if (this.phase === 'DELVE') {
             this.completedDelveTurns.push(leftBehind);
         } else {
+            this.completedRetreatCards.push(leftBehind);
             this.completedRetreatTurns++;
             const requiredRetreats = Math.max(1, this.completedDelveTurns.length - 1);
             if (this.completedRetreatTurns >= requiredRetreats) {
@@ -665,15 +683,19 @@
         if (card.rank === 'J') { 
           if (card.suit === 'H') {
             this.dodgeActive = true;
-            this.log("Used Evasive Roll. Next damage neutralized.");
+            this.triggerSkillEffect();
+            this.log("<b>[SKILL USED]</b> Evasive Roll! Next damage neutralized.", "log-good");
           } else if (card.suit === 'S' && enc.suit === 'S') {
-            this.log("Used Slay Zombie! Horde eliminated.", 'log-good');
+            this.triggerSkillEffect();
+            this.log("<b>[SKILL USED]</b> Slay Zombie! Horde eliminated.", 'log-good');
             this.winEncounter();
           } else if (card.suit === 'D' && enc.suit === 'D') {
-            this.log("Used Bypass Hazard! Barrier safely bypassed.", 'log-good');
+            this.triggerSkillEffect();
+            this.log("<b>[SKILL USED]</b> Bypass Hazard! Barrier safely bypassed.", 'log-good');
             this.winEncounter();
           } else if (card.suit === 'C' && enc.suit === 'C') {
-            this.log("Used Lockpick! Gate unlocked.", 'log-good');
+            this.triggerSkillEffect();
+            this.log("<b>[SKILL USED]</b> Lockpick! Gate unlocked.", 'log-good');
             this.winEncounter();
           } else {
             return;
@@ -683,13 +705,30 @@
           if (enc.suit === 'S') {
             const dropVal = card.rank === 'K' ? 10 : (card.rank === 'Joker' ? 6 : card.val);
             if (dropVal >= enc.val) {
-              this.log(`Threw loot distraction (${card.rank}) to flee zombies!`);
+              this.triggerFleeEffect();
+              this.log(`<b>[TREASURE DROPPED]</b> Threw valuable distraction (${card.rank}) to flee the zombies!`, "log-warn");
               this.hand.splice(idx, 1);
               this.endTurn(false);
             }
           }
         }
         this.updateUI();
+      }
+
+      isCardPlayable(c) {
+        if (this.state !== 'ENCOUNTER' || !this.activeEncounter || !c) return false;
+        const enc = this.activeEncounter;
+
+        if (c.rank === 'J') {
+          if (c.suit === 'H') return true; 
+          if (c.suit === enc.suit) return true; 
+        } else {
+          if (enc.suit === 'S') {
+            const dropVal = c.rank === 'K' ? 10 : (c.rank === 'Joker' ? 6 : c.val);
+            if (dropVal >= enc.val) return true;
+          }
+        }
+        return false;
       }
 
       retreat() {
@@ -761,7 +800,6 @@
       isValuableTreasure(c) {
         if (!c) return false;
         if (c.rank === 'K') return true;
-        if (c.rank === 'Q') return true;
         if (c.rank === 'Joker') return true;
         if (c.suit === 'D' && c.val > 0) return true;
         return false;
@@ -771,7 +809,7 @@
         if (!c) return "Sector Cleared Marker";
         if (c.rank === 'A') return "Scroll of Light / Battery: Collected/burned over time. 4 dead batteries = game over.";
         if (c.rank === 'Joker') return "Emergency Flare / Battery: Wild card / resets flashlight battery burnout.";
-        if (c.rank === 'Q') return "Distraction Favor (Queen): Zero treasure value, can be left behind.";
+        if (c.rank === 'Q') return "Distraction Favor (Queen): Zero treasure value, cannot be kept as treasure.";
         if (c.rank === 'K') return "Safehouse Map Lead (King): Valued at 10, preferred treasure.";
         if (c.rank === 'J') return `Tactical Skill (${SKILLS[c.suit]}): Play from hand to clear matching encounter.`;
         if (c.suit === 'S') return `Zombie Horde (Spade ${c.rank}): Threat level ${c.val}. Defeat with equal/higher actions.`;
@@ -780,7 +818,7 @@
         return `${c.rank} of ${c.suit}`;
       }
 
-      renderCard(c, container, isStack = false, idx = -1) {
+      renderCard(c, container, isStack = false, idx = -1, isPlayable = false) {
         if (!c) { 
            const div = document.createElement('div');
            div.className = 'card facedown';
@@ -790,6 +828,11 @@
 
         const div = document.createElement('div');
         div.className = `card ${c.suit}`;
+        
+        if (isPlayable) {
+          div.classList.add('playable-card');
+        }
+
         div.title = this.getCardDescription(c);
 
         let symbolMarkup = SUITS[c.suit];
@@ -841,7 +884,7 @@
         const T = this.completedDelveTurns.length;
         for (let i = 0; i < this.completedRetreatTurns; i++) {
           const targetIndex = Math.max(0, T - 2 - i);
-          const leftBehindCard = this.completedDelveTurns[T - 1 - i]; 
+          const leftBehindCard = this.completedRetreatCards[i]; 
 
           const wrapper = document.createElement('div');
           wrapper.style.position = 'absolute';
@@ -870,10 +913,11 @@
         lootEl.innerHTML = '';
 
         this.hand.forEach((c, i) => {
+          const playable = this.isCardPlayable(c);
           if (c.rank === 'J') {
-            this.renderCard(c, skillsEl, false, i);
+            this.renderCard(c, skillsEl, false, i, playable);
           } else if (this.isValuableTreasure(c)) {
-            this.renderCard(c, lootEl, false, i);
+            this.renderCard(c, lootEl, false, i, playable);
           }
         });
 
